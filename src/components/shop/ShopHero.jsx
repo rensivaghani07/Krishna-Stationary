@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ChevronRight, Package, Sparkles } from 'lucide-react'
+import { ChevronRight, Package, ShoppingCart } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 export function ShopHero({ totalProducts, filteredCount }) {
@@ -39,7 +39,7 @@ export function ShopHero({ totalProducts, filteredCount }) {
             className="max-w-2xl"
           >
             <span className="inline-flex items-center gap-2 px-3 py-1 mb-3 rounded-full bg-white border border-cream-muted text-[11px] font-semibold uppercase tracking-[0.14em] text-royal">
-              <Sparkles className="h-3.5 w-3.5 text-orange" />
+              <ShoppingCart className="h-3.5 w-3.5 text-orange" />
               Curated Collection
             </span>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.9rem] font-semibold text-royal leading-[1.1] tracking-tight">

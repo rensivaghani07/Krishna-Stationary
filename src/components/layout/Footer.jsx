@@ -2,7 +2,6 @@ import {
   Globe,
   Mail,
   MapPin,
-  PenTool,
   Phone,
   Share2,
 } from 'lucide-react'
@@ -19,8 +18,8 @@ export function Footer() {
           {/* Brand summary */}
           <div className="lg:col-span-4 space-y-5">
             <Link to="/" className="inline-flex items-center gap-3">
-            <div className='bg-amber-50'>
-              <img src="images/logo.png" alt="logo" className="w-38" />
+            <div className='bg-amber-50 rounded-full'>
+              <img src="images/logo.png" alt="logo" className="w-38 rounded-full"/>
             </div>
             </Link>
 
