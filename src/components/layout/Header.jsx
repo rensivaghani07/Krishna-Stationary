@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Heart,
   Menu,
-  PenTool,
   Search,
   ShoppingBag,
   User,
