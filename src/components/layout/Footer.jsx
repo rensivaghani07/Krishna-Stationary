@@ -1,5 +1,4 @@
 import {
-  Globe,
   Mail,
   MapPin,
   Phone,
@@ -76,15 +75,10 @@ export function Footer() {
         <div className="mt-12 pt-7 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
           <p>
             &copy; {year} {SITE_INFO.name}. All rights reserved. {SITE_INFO.hours}.
+           
           </p>
           <div className="flex items-center gap-3">
-            <a
-              href="#newsletter"
-              aria-label="Visit Krishna Stationery online"
-              className="h-9 w-9 rounded-full bg-white/10 hover:bg-orange hover:text-ink flex items-center justify-center transition-colors"
-            >
-              <Globe className="h-4 w-4" />
-            </a>
+            <a href="https://github.com/rensivaghani07-lab" target='_blank' rel="noopener noreferrer" className='hover:text-white transition-colors'>https://github.com/rensivaghani07-lab</a>
             <a
               href="#newsletter"
               aria-label="Share Krishna Stationery"

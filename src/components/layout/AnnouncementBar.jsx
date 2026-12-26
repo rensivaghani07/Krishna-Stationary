@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Sparkles, Truck, X } from 'lucide-react'
+import { GraduationCap, Truck, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -17,7 +17,7 @@ export function AnnouncementBar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center gap-3 pr-10">
         <span className="inline-flex items-center gap-1.5 text-orange font-semibold shrink-0">
-          <Sparkles className="h-3.5 w-3.5" />
+          <GraduationCap className="h-3.5 w-3.5" />
           Back to School Sale
         </span>
         <span className="hidden sm:inline text-white/40" aria-hidden="true">|</span>

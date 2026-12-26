@@ -2,9 +2,11 @@ import { MotionConfig } from 'framer-motion'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { StoreProvider } from './context/StoreContext'
+import { BestSellersPage } from './pages/BestSellersPage'
 import { CategoriesPage } from './pages/CategoriesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { HomePage } from './pages/HomePage'
+import { NewArrivalsPage } from './pages/NewArrivalsPage'
 import { ProductDetailsPage } from './pages/ProductDetailsPage'
 import { ShopPage } from './pages/ShopPage'
 
@@ -18,8 +20,8 @@ export function App() {
             <Route path="/shop" element={<ShopPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/about" element={<ComingSoonPage title="About Us" order={4} />} />
-            <Route path="/new-arrivals" element={<ComingSoonPage title="New Arrivals" order={5} />} />
-            <Route path="/best-sellers" element={<ComingSoonPage title="Best Sellers" order={6} />} />
+            <Route path="/new-arrivals" element={<NewArrivalsPage />} />
+            <Route path="/best-sellers" element={<BestSellersPage />} />
             <Route path="/offers" element={<ComingSoonPage title="Offers" order={7} />} />
             <Route path="/product/:slug" element={<ProductDetailsPage />} />
             <Route path="/cart" element={<ComingSoonPage title="Cart" order={9} />} />

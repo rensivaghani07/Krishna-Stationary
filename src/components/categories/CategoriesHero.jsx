@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
-import { ChevronRight, Layers, SquarePen } from 'lucide-react'
+import { ChevronRight, SquarePen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-export function CategoriesHero({ categoryCount, productCount }) {
+export function CategoriesHero() {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-cream-soft via-white to-cream/60 border-b border-line">
       <div
@@ -49,25 +49,6 @@ export function CategoriesHero({ categoryCount, productCount }) {
               Every corner of Krishna Stationery organized neatly—from fountain pens
               and linen notebooks to watercolor palettes and classroom value kits.
             </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-3 self-start md:self-auto px-4 py-3 rounded-2xl bg-white border border-line shadow-xs shrink-0"
-          >
-            <div className="h-10 w-10 rounded-xl bg-cream-soft text-royal flex items-center justify-center">
-              <Layers className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-royal tabular-nums leading-tight">
-                {categoryCount} Curated Aisles
-              </p>
-              <p className="text-xs text-ink-muted tabular-nums">
-                {productCount} featured items ready to browse
-              </p>
-            </div>
           </motion.div>
         </div>
       </div>

@@ -72,8 +72,8 @@ export function Header() {
                   className={({ isActive }) =>
                     `relative px-3 py-2 text-[13.5px] font-semibold rounded-full transition-colors whitespace-nowrap ${
                       isActive
-                        ? "text-royal bg-cream-soft"
-                        : "text-ink-muted hover:text-royal hover:bg-cream-soft/60"
+                        ? "text-cream-soft bg-royal"
+                        : "text-ink-muted hover:text-cream-soft/60 hover:bg-royal"
                     }`
                   }
                 >
@@ -95,8 +95,8 @@ export function Header() {
                   className={({ isActive }) =>
                     `px-2.5 py-1.5 text-[12.5px] font-semibold rounded-full transition-colors whitespace-nowrap ${
                       isActive
-                        ? "text-royal bg-cream-soft"
-                        : "text-ink-muted hover:text-royal hover:bg-cream-soft/60"
+                        ? "text-cream-soft bg-royal"
+                        : "text-ink-muted hover:text-cream-soft/60 hover:bg-royal"
                     }`
                   }
                 >

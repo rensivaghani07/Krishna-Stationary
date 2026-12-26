@@ -3,8 +3,8 @@ export const SITE_INFO = {
   tagline: 'Write • Learn • Create',
   email: 'hello@krishnastationery.in',
   phone: '+91 98765 43210',
-  address: '14 Heritage Market Road, Near City Library, Surat, Gujarat 395007',
-  hours: 'Mon – Sat: 9:30 AM – 8:30 PM',
+  address: 'Shop No 114, Krishna recidency, Pasodara, Surat, Gujarat 395007',
+  hours: 'Mon – Sat: 9:30 AM – 10:30 PM',
   freeShippingThreshold: 499,
 }
 
@@ -41,9 +41,9 @@ export const FOOTER_COLUMNS = [
     ],
   },
   {
-    title: 'Company',
+    // title: '',
     links: [
-      { label: 'About Krishna Stationery', path: '/about' },
+      { label: 'About', path: '/about' },
       { label: 'Back to School Sale', path: '/offers' },
       { label: 'Bulk & School Orders', path: '/contact' },
       { label: 'Gift Sets & Curations', path: '/shop' },

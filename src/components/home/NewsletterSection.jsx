@@ -1,27 +1,27 @@
-import { motion } from 'framer-motion'
-import { CheckCircle2, Mail, Send } from 'lucide-react'
-import { useState } from 'react'
-import { Button } from '../common/Button'
+import { motion } from "framer-motion";
+import { CheckCircle2, Mail, Send } from "lucide-react";
+import { useState } from "react";
+import { Button } from "../common/Button";
 
 export function NewsletterSection() {
-  const [email, setEmail] = useState('')
-  const [error, setError] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
 
   const handleSubmit = (e) => {
-    e.preventDefault()
-    const trimmed = email.trim()
-    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+    e.preventDefault();
+    const trimmed = email.trim();
+    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
 
     if (!isValid) {
-      setError('Please enter a valid email address.')
-      return
+      setError("Please enter a valid email address.");
+      return;
     }
 
-    setError('')
-    setSubscribed(true)
-    setEmail('')
-  }
+    setError("");
+    setSubscribed(true);
+    setEmail("");
+  };
 
   return (
     <section id="newsletter" className="py-16 sm:py-20 bg-white">
@@ -44,8 +44,9 @@ export function NewsletterSection() {
             </h2>
 
             <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
-              Join the Krishna Stationery community to hear first about new notebook drops,
-              Back to School bundles, and creative journaling inspiration.
+              Join the Krishna Stationery community to hear first about new
+              notebook drops, Back to School bundles, and creative journaling
+              inspiration.
             </p>
 
             {subscribed ? (
@@ -57,7 +58,8 @@ export function NewsletterSection() {
               >
                 <CheckCircle2 className="h-5 w-5 shrink-0" />
                 <span>
-                  Thank you for subscribing! (Demo preview—no real emails are sent yet.)
+                  Thank you for subscribing! (Demo preview—no real emails are
+                  sent yet.)
                 </span>
               </motion.div>
             ) : (
@@ -75,24 +77,33 @@ export function NewsletterSection() {
                     type="email"
                     value={email}
                     onChange={(e) => {
-                      setEmail(e.target.value)
-                      if (error) setError('')
+                      setEmail(e.target.value);
+                      if (error) setError("");
                     }}
                     placeholder="Enter your email address"
                     className="flex-1 h-12 px-5 rounded-full bg-white border border-line text-sm text-ink placeholder:text-ink-muted/70 focus:outline-none focus:border-royal focus:ring-2 focus:ring-royal/15 transition-all"
                   />
-                  <Button type="submit" variant="primary" size="md" className="h-12 shrink-0">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    className="h-12 shrink-0"
+                  >
                     Subscribe
                     <Send className="h-4 w-4" />
                   </Button>
                 </div>
                 {error && (
-                  <p className="mt-2.5 text-xs font-semibold text-red-700" role="alert">
+                  <p
+                    className="mt-2.5 text-xs font-semibold text-red-700"
+                    role="alert"
+                  >
                     {error}
                   </p>
                 )}
                 <p className="mt-3 text-[11px] text-ink-muted">
-                  Zero spam. Unsubscribe anytime. Frontend validation preview only.
+                  Zero spam. Unsubscribe anytime. Frontend validation preview
+                  only.
                 </p>
               </form>
             )}
@@ -100,5 +111,5 @@ export function NewsletterSection() {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }

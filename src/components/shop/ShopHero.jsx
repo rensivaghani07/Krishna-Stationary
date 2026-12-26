@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
-import { ChevronRight, Package, ShoppingCart } from 'lucide-react'
+import { ChevronRight, ShoppingCart } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-export function ShopHero({ totalProducts, filteredCount }) {
+export function ShopHero() {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-cream-soft via-white to-cream/60 border-b border-line">
       <div
@@ -51,22 +51,6 @@ export function ShopHero({ totalProducts, filteredCount }) {
             </p>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center gap-3 self-start md:self-auto px-4 py-3 rounded-2xl bg-white border border-line shadow-xs shrink-0"
-          >
-            <div className="h-10 w-10 rounded-xl bg-cream-soft text-royal flex items-center justify-center">
-              <Package className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-royal tabular-nums leading-tight">
-                {filteredCount} of {totalProducts} products
-              </p>
-              <p className="text-xs text-ink-muted">Free shipping above ₹499</p>
-            </div>
-          </motion.div>
         </div>
       </div>
     </section>
