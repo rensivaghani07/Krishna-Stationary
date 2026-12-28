@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
-import { Heart, ShoppingBag, Star } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../context/StoreContext'
 
@@ -12,8 +12,10 @@ const BADGE_STYLES = {
 }
 
 export function ProductCard({ product, index = 0 }) {
-  const { addToCart, toggleWishlist, isWishlisted } = useStore()
+  const { cartItems, addToCart, updateCartQuantity, toggleWishlist, isWishlisted } =
+    useStore()
   const wishlisted = isWishlisted(product.id)
+  const cartQty = cartItems.find((item) => item.id === product.id)?.quantity || 0
   const discountPercent =
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -105,16 +107,61 @@ export function ProductCard({ product, index = 0 }) {
             )}
           </div>
 
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            onClick={() => addToCart(product)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-royal text-white text-xs font-semibold hover:bg-royal-dark transition-colors cursor-pointer shrink-0"
-            aria-label={`Add ${product.name} to cart`}
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            Add
-          </motion.button>
+          <AnimatePresence mode="wait" initial={false}>
+            {cartQty === 0 ? (
+              <motion.button
+                key="add-btn"
+                type="button"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.16 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => addToCart(product)}
+                className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full bg-royal text-white text-xs font-semibold hover:bg-royal-dark transition-colors cursor-pointer shrink-0"
+                aria-label={`Add ${product.name} to cart`}
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                Add
+              </motion.button>
+            ) : (
+              <motion.div
+                key="qty-stepper"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.16 }}
+                className="inline-flex items-center h-8 rounded-full bg-royal text-white p-0.5 shadow-xs shrink-0"
+                role="group"
+                aria-label={`Quantity controls for ${product.name}`}
+              >
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.86 }}
+                  onClick={() => updateCartQuantity(product.id, -1)}
+                  aria-label={`Decrease quantity of ${product.name}`}
+                  className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </motion.button>
+                <span
+                  className="min-w-[24px] text-center text-xs font-bold tabular-nums select-none"
+                  aria-live="polite"
+                >
+                  {cartQty}
+                </span>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.86 }}
+                  onClick={() => updateCartQuantity(product.id, 1)}
+                  aria-label={`Increase quantity of ${product.name}`}
+                  className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-white/15 transition-colors cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </motion.article>

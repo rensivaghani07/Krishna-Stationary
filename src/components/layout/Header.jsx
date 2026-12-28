@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useStore } from "../../context/StoreContext";
 import { NAV_LINKS, SITE_INFO } from "../../data/siteData";
-import { AnnouncementBar } from "./AnnouncementBar";
+// import { AnnouncementBar } from "./AnnouncementBar";
 
 export function Header() {
   const { cartCount, wishlistCount, setIsSearchOpen, setIsCartDrawerOpen } =

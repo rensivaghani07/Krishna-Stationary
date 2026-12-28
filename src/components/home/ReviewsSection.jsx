@@ -12,9 +12,9 @@ export function ReviewsSection() {
           title="Customer Reviews"
           subtitle="Hear from students, parents, teachers, and artists who use Krishna Stationery every day."
         />
-
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-marquee">
-          {REVIEWS.map((review, index) => (
+        <div className='mt-12 overflow-hidden'>
+        <div className="flex w-max gap-6 animate-marquee">
+          {[...REVIEWS,...REVIEWS].map((review, index) => (
             <motion.article
               key={review.id}
               initial={{ opacity: 0, y: 20 }}
@@ -26,7 +26,7 @@ export function ReviewsSection() {
                 ease: [0.22, 1, 0.36, 1],
               }}
               whileHover={{ y: -4 }}
-              className="flex flex-col p-6 rounded-2xl bg-white border border-line shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-300"
+              className="flex flex-col p-6 rounded-2xl bg-white border border-line shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-300 shrink-0 w-[300px]"
             >
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-0.5" aria-label={`${review.rating} out of 5 stars`}>
@@ -55,6 +55,7 @@ export function ReviewsSection() {
               </div>
             </motion.article>
           ))}
+        </div>
         </div>
       </div>
     </section>
