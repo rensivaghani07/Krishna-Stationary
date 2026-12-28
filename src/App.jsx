@@ -3,8 +3,11 @@ import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { StoreProvider } from './context/StoreContext'
 import { AboutUsPage } from './pages/AboutUsPage'
+import { AccountPage } from './pages/AccountPage'
 import { BestSellersPage } from './pages/BestSellersPage'
+import { CartPage } from './pages/CartPage'
 import { CategoriesPage } from './pages/CategoriesPage'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { ContactPage } from './pages/ContactPage'
 import { HomePage } from './pages/HomePage'
@@ -27,11 +30,11 @@ export function App() {
             <Route path="/best-sellers" element={<BestSellersPage />} />
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/product/:slug" element={<ProductDetailsPage />} />
-            <Route path="/cart" element={<ComingSoonPage title="Cart" order={9} />} />
-            <Route path="/checkout" element={<ComingSoonPage title="Checkout" order={10} />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<ComingSoonPage title="FAQ" order={12} />} />
-            <Route path="/account" element={<ComingSoonPage title="My Account" order={13} />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route path="*" element={<HomePage />} />
           </Route>
         </Routes>
