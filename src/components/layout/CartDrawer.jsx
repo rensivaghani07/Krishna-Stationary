@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../context/StoreContext'
-import { SITE_INFO } from '../../data/siteData'
 import { Button } from '../common/Button'
 
 export function CartDrawer() {
@@ -15,15 +14,6 @@ export function CartDrawer() {
     updateCartQuantity,
     removeFromCart,
   } = useStore()
-
-  const remainingForFreeShipping = Math.max(
-    0,
-    SITE_INFO.freeShippingThreshold - cartSubtotal
-  )
-  const progressPercent = Math.min(
-    100,
-    Math.round((cartSubtotal / SITE_INFO.freeShippingThreshold) * 100)
-  )
 
   return (
     <AnimatePresence>
@@ -68,30 +58,6 @@ export function CartDrawer() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-
-            {cartItems.length > 0 && (
-              <div className="px-6 py-3 bg-cream-soft border-b border-line">
-                <p className="text-xs font-medium text-ink">
-                  {remainingForFreeShipping > 0 ? (
-                    <>
-                      Add <span className="font-bold text-royal">₹{remainingForFreeShipping}</span> more for free shipping.
-                    </>
-                  ) : (
-                    <span className="font-semibold text-green-dark">
-                      Free shipping unlocked on this bag.
-                    </span>
-                  )}
-                </p>
-                <div className="mt-2 h-1.5 w-full bg-cream rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progressPercent}%` }}
-                    transition={{ duration: 0.4 }}
-                    className="h-full bg-green rounded-full"
-                  />
-                </div>
-              </div>
-            )}
 
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
               {cartItems.length === 0 ? (
@@ -188,7 +154,7 @@ export function CartDrawer() {
                   </span>
                 </div>
                 <p className="text-[11px] text-ink-muted">
-                  Demo preview only: no live payment processing is connected.
+                  No online payment needed—complete your order directly on WhatsApp.
                 </p>
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <Button
@@ -201,11 +167,11 @@ export function CartDrawer() {
                   </Button>
                   <Button
                     to="/checkout"
-                    variant="primary"
+                    variant="green"
                     size="sm"
                     onClick={() => setIsCartDrawerOpen(false)}
                   >
-                    Checkout
+                    WhatsApp Order
                   </Button>
                 </div>
               </div>

@@ -8,16 +8,17 @@ import {
   User,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   AddressesPanel,
-  OrdersDemoPanel,
+  OrdersPanel,
   OverviewPanel,
   ProfilePanel,
   WishlistPanel,
 } from '../components/account/AccountPanels'
 import { useStore } from '../context/StoreContext'
 import { PRODUCTS } from '../data/products'
+import { readStoredOrders, writeStoredOrders } from '../utils/orders'
 
 const PROFILE_KEY = 'krishna_stationery_profile'
 const ADDRESSES_KEY = 'krishna_stationery_addresses'
@@ -32,7 +33,7 @@ const DEFAULT_PROFILE = {
 const DEFAULT_ADDRESSES = [
   {
     id: 'addr-default-demo',
-    label: 'Home (Sample)',
+    label: 'Home',
     recipient: 'Guest Shopper',
     line: '14 Heritage Market Road, Near City Library',
     city: 'Surat, Gujarat',
@@ -50,13 +51,30 @@ function readStored(key, fallback) {
   }
 }
 
+const VALID_TABS = new Set(['overview', 'wishlist', 'profile', 'addresses', 'orders'])
+
 export function AccountPage() {
-  const { wishlistIds, cartCount, cartSubtotal, showToast } = useStore()
-  const [activeTab, setActiveTab] = useState('overview')
+  const { wishlistIds, cartCount, cartSubtotal, addToCart, showToast } = useStore()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState(
+    tabParam && VALID_TABS.has(tabParam) ? tabParam : 'overview'
+  )
   const [profile, setProfile] = useState(() => readStored(PROFILE_KEY, DEFAULT_PROFILE))
   const [addresses, setAddresses] = useState(() =>
     readStored(ADDRESSES_KEY, DEFAULT_ADDRESSES)
   )
+  const [orders, setOrders] = useState(() => readStoredOrders())
+
+  const handleSelectTab = (tabId) => {
+    setActiveTab(tabId)
+    if (tabId === 'orders') {
+      setOrders(readStoredOrders())
+    }
+    const next = new URLSearchParams()
+    if (tabId !== 'overview') next.set('tab', tabId)
+    setSearchParams(next, { replace: true })
+  }
 
   useEffect(() => {
     try {
@@ -99,8 +117,36 @@ export function AccountPage() {
       icon: MapPin,
       badge: addresses.length,
     },
-    { id: 'orders', label: 'Orders (Demo)', icon: Package },
+    { id: 'orders', label: 'Orders', icon: Package, badge: orders.length },
   ]
+
+  const handleDeleteOrder = (orderId) => {
+    setOrders((prev) => {
+      const next = prev.filter((o) => o.id !== orderId)
+      writeStoredOrders(next)
+      return next
+    })
+    showToast('Order removed from history', 'info')
+  }
+
+  const handleReorderItems = (items) => {
+    items.forEach((item) => {
+      const fullProduct = PRODUCTS.find((p) => p.id === item.id) || item
+      addToCart(fullProduct, item.quantity)
+    })
+    showToast(`Added ${items.length} item${items.length === 1 ? '' : 's'} to your bag`)
+  }
+
+  const handleCopyOrderMessage = async (message) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(message)
+      }
+    } catch {
+      // Clipboard may be restricted
+    }
+    showToast('Order details copied to clipboard')
+  }
 
   const handleSaveProfile = (nextProfile) => {
     setProfile(nextProfile)
@@ -192,7 +238,7 @@ export function AccountPage() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => handleSelectTab(item.id)}
                     aria-current={active ? 'page' : undefined}
                     className={`flex items-center justify-between gap-2.5 px-4 py-2.5 rounded-full lg:rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap border lg:border-0 transition-colors cursor-pointer shrink-0 ${
                       active
@@ -238,7 +284,7 @@ export function AccountPage() {
                     cartCount={cartCount}
                     cartSubtotal={cartSubtotal}
                     addressCount={addresses.length}
-                    onNavigateTab={setActiveTab}
+                    onNavigateTab={handleSelectTab}
                   />
                 )}
                 {activeTab === 'wishlist' && (
@@ -258,7 +304,14 @@ export function AccountPage() {
                     onSetDefault={handleSetDefault}
                   />
                 )}
-                {activeTab === 'orders' && <OrdersDemoPanel />}
+                {activeTab === 'orders' && (
+                  <OrdersPanel
+                    orders={orders}
+                    onDeleteOrder={handleDeleteOrder}
+                    onReorderItems={handleReorderItems}
+                    onCopyOrderMessage={handleCopyOrderMessage}
+                  />
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

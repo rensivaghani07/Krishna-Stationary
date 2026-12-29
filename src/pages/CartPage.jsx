@@ -10,7 +10,6 @@ import {
   ShoppingBag,
   Tag,
   Trash2,
-  Truck,
   X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -41,7 +40,7 @@ export function CartPage() {
   const [confirmClear, setConfirmClear] = useState(false)
 
   const summary = useMemo(
-    () => calculateOrderSummary(cartItems, appliedCodeInput, 'standard'),
+    () => calculateOrderSummary(cartItems, appliedCodeInput),
     [cartItems, appliedCodeInput]
   )
 
@@ -54,7 +53,7 @@ export function CartPage() {
     e.preventDefault()
     const clean = promoInput.trim().toUpperCase()
     setAppliedCodeInput(clean)
-    const test = calculateOrderSummary(cartItems, clean, 'standard')
+    const test = calculateOrderSummary(cartItems, clean)
     if (test.appliedPromo) {
       writeStoredPromo(test.appliedPromo)
       showToast(`Code "${test.appliedPromo}" applied (preview)`)
@@ -72,7 +71,7 @@ export function CartPage() {
   const handleQuickApplyPromo = (code) => {
     setPromoInput(code)
     setAppliedCodeInput(code)
-    const test = calculateOrderSummary(cartItems, code, 'standard')
+    const test = calculateOrderSummary(cartItems, code)
     if (test.appliedPromo) {
       writeStoredPromo(test.appliedPromo)
       showToast(`Code "${test.appliedPromo}" applied (preview)`)
@@ -174,39 +173,6 @@ export function CartPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Cart Items Column */}
               <div className="lg:col-span-8 space-y-5">
-                {/* Free Shipping Progress */}
-                <div className="rounded-2xl bg-white border border-line p-5 shadow-xs">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="inline-flex items-center gap-2 font-medium text-ink">
-                      <Truck className="h-4 w-4 text-green-dark shrink-0" />
-                      {summary.freeShippingRemaining > 0 ? (
-                        <span>
-                          Add{' '}
-                          <strong className="text-royal tabular-nums">
-                            ₹{summary.freeShippingRemaining}
-                          </strong>{' '}
-                          more to unlock free standard shipping.
-                        </span>
-                      ) : (
-                        <span className="font-semibold text-green-dark">
-                          Free standard shipping unlocked!
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-xs font-bold text-royal tabular-nums shrink-0">
-                      {summary.shippingProgress}%
-                    </span>
-                  </div>
-                  <div className="mt-3 h-2 w-full rounded-full bg-cream overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${summary.shippingProgress}%` }}
-                      transition={{ duration: 0.45 }}
-                      className="h-full rounded-full bg-green"
-                    />
-                  </div>
-                </div>
-
                 {/* Items List */}
                 <div className="rounded-3xl bg-white border border-line divide-y divide-line overflow-hidden shadow-[var(--shadow-card)]">
                   {cartItems.map((item) => (
@@ -407,16 +373,6 @@ export function CartPage() {
                         <dd className="font-bold">-₹{summary.discount}</dd>
                       </div>
                     )}
-                    <div className="flex items-center justify-between">
-                      <dt className="text-ink-muted">Standard Shipping</dt>
-                      <dd className="font-semibold text-ink">
-                        {summary.shippingFee === 0 ? (
-                          <span className="text-green-dark">Free</span>
-                        ) : (
-                          `₹${summary.shippingFee}`
-                        )}
-                      </dd>
-                    </div>
                     <div className="pt-3 border-t border-line flex items-baseline justify-between">
                       <dt className="font-bold text-royal">Estimated Total</dt>
                       <dd className="font-display text-2xl font-bold text-royal">
@@ -426,12 +382,12 @@ export function CartPage() {
                   </dl>
 
                   <Button to="/checkout" variant="primary" size="lg" className="w-full">
-                    Proceed to Checkout
+                    Order on WhatsApp
                     <ArrowRight className="h-4 w-4" />
                   </Button>
 
                   <p className="text-[11px] text-ink-muted text-center leading-relaxed">
-                    Demo preview only: no live payment processing or backend orders are connected.
+                    No online payment needed—your order summary is sent directly to our WhatsApp chat.
                   </p>
                 </div>
               </aside>

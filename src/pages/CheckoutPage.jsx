@@ -2,44 +2,27 @@ import { motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronRight,
-  CreditCard,
-  Info,
-  ShieldCheck,
+  Copy,
+  MessageCircle,
   ShoppingBag,
   Tag,
-  Truck,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../components/common/Button'
 import { useStore } from '../context/StoreContext'
+import { SITE_INFO } from '../data/siteData'
+import { createOrderRecord, saveOrderRecord } from '../utils/orders'
 import {
+  buildWhatsAppOrderMessage,
   calculateOrderSummary,
-  EXPRESS_SHIPPING_FEE,
+  getWhatsAppNumber,
   readStoredPromo,
-  STANDARD_SHIPPING_FEE,
   writeStoredPromo,
 } from '../utils/pricing'
-
-const PAYMENT_PREVIEWS = [
-  {
-    id: 'upi',
-    title: 'UPI / QR (UI Preview)',
-    subtitle: 'Display preference only — no payment is triggered',
-  },
-  {
-    id: 'card',
-    title: 'Card Payment (UI Preview)',
-    subtitle: 'No card details are collected in this demo',
-  },
-  {
-    id: 'cod',
-    title: 'Pay on Delivery (UI Preview)',
-    subtitle: 'Illustrative option for frontend review',
-  },
-]
 
 function getPrefill() {
   try {
@@ -79,16 +62,15 @@ function getPrefill() {
 export function CheckoutPage() {
   const { cartItems, cartCount, showToast } = useStore()
   const [form, setForm] = useState(getPrefill)
-  const [shippingMethod, setShippingMethod] = useState('standard')
-  const [paymentChoice, setPaymentChoice] = useState('upi')
   const [promoInput, setPromoInput] = useState(() => readStoredPromo())
   const [appliedPromoInput, setAppliedPromoInput] = useState(() => readStoredPromo())
   const [errors, setErrors] = useState({})
-  const [previewConfirmed, setPreviewConfirmed] = useState(null)
+  const [sentOrder, setSentOrder] = useState(null)
+  const [copiedMessage, setCopiedMessage] = useState(false)
 
   const summary = useMemo(
-    () => calculateOrderSummary(cartItems, appliedPromoInput, shippingMethod),
-    [cartItems, appliedPromoInput, shippingMethod]
+    () => calculateOrderSummary(cartItems, appliedPromoInput),
+    [cartItems, appliedPromoInput]
   )
 
   const handleField = (key, value) => {
@@ -102,10 +84,10 @@ export function CheckoutPage() {
     e.preventDefault()
     const clean = promoInput.trim().toUpperCase()
     setAppliedPromoInput(clean)
-    const test = calculateOrderSummary(cartItems, clean, shippingMethod)
+    const test = calculateOrderSummary(cartItems, clean)
     if (test.appliedPromo) {
       writeStoredPromo(test.appliedPromo)
-      showToast(`Code "${test.appliedPromo}" applied (preview)`)
+      showToast(`Code "${test.appliedPromo}" applied`)
     } else if (!clean) {
       writeStoredPromo('')
     }
@@ -117,8 +99,9 @@ export function CheckoutPage() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       next.email = 'Please enter a valid email address.'
     }
-    if (!/^[+\d\s-]{8,16}$/.test(form.phone.trim())) {
-      next.phone = 'Please enter a valid phone number.'
+    const phoneDigits = form.phone.replace(/\D/g, '')
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      next.phone = 'Please enter a valid 10-digit WhatsApp phone number.'
     }
     if (form.address.trim().length < 6) {
       next.address = 'Please enter your complete street address.'
@@ -139,14 +122,67 @@ export function CheckoutPage() {
       return
     }
     setErrors({})
-    setPreviewConfirmed({
+
+    const customerData = {
       ...form,
-      shippingMethod,
-      paymentChoice,
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
+      pincode: form.pincode.trim(),
+      notes: form.notes.trim(),
+    }
+
+    const message = buildWhatsAppOrderMessage({
+      storeName: SITE_INFO.name,
+      customer: customerData,
+      cartItems,
+      summary,
+    })
+
+    const customerWhatsAppNumber = getWhatsAppNumber(customerData.phone)
+    const whatsappUrl = `https://wa.me/${customerWhatsAppNumber}?text=${encodeURIComponent(
+      message
+    )}`
+
+    const orderRecord = createOrderRecord({
+      customer: customerData,
+      cartItems,
+      summary,
+      message,
+      whatsappUrl,
+    })
+    saveOrderRecord(orderRecord)
+
+    setSentOrder({
+      id: orderRecord.id,
+      message,
+      whatsappUrl,
+      fullName: customerData.fullName,
+      phone: customerData.phone,
       total: summary.total,
       itemCount: cartCount,
     })
+
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+    showToast(`Opening order summary in WhatsApp (${customerData.phone})`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleCopyMessage = async () => {
+    if (!sentOrder?.message) return
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(sentOrder.message)
+      }
+    } catch {
+      // Clipboard may be restricted
+    }
+    setCopiedMessage(true)
+    showToast('Order message copied to clipboard')
+    window.setTimeout(() => setCopiedMessage(false), 2200)
   }
 
   if (cartItems.length === 0) {
@@ -158,11 +194,11 @@ export function CheckoutPage() {
               <ShoppingBag className="h-7 w-7" />
             </div>
             <h1 className="font-display text-3xl font-semibold text-royal">
-              Nothing to check out yet
+              Your bag is empty
             </h1>
             <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
-              Add a notebook, pen set, or study bundle to your bag before previewing
-              the checkout flow.
+              Add a notebook, pen set, or study bundle to your bag to send an order
+              request directly on WhatsApp.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Button to="/shop" variant="primary" size="md">
@@ -203,7 +239,7 @@ export function CheckoutPage() {
                 <ChevronRight className="h-3.5 w-3.5 text-ink-muted/60" />
               </li>
               <li className="font-semibold text-royal" aria-current="page">
-                Checkout Preview
+                Order on WhatsApp
               </li>
             </ol>
           </nav>
@@ -211,10 +247,10 @@ export function CheckoutPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold text-royal">
-                Checkout Preview
+                Order via WhatsApp
               </h1>
               <p className="mt-1 text-sm text-ink-muted">
-                Review shipping details and order totals using frontend validation only.
+                Fill in your contact details to send the itemized order summary directly to the customer&apos;s WhatsApp number.
               </p>
             </div>
 
@@ -225,9 +261,7 @@ export function CheckoutPage() {
               <ChevronRight className="h-3.5 w-3.5 text-ink-muted" />
               <span
                 className={`px-3 py-1.5 rounded-full ${
-                  previewConfirmed
-                    ? 'bg-cream text-royal'
-                    : 'bg-royal text-white'
+                  sentOrder ? 'bg-cream text-royal' : 'bg-royal text-white'
                 }`}
               >
                 2. Details
@@ -235,31 +269,31 @@ export function CheckoutPage() {
               <ChevronRight className="h-3.5 w-3.5 text-ink-muted" />
               <span
                 className={`px-3 py-1.5 rounded-full ${
-                  previewConfirmed
+                  sentOrder
                     ? 'bg-green text-white'
                     : 'bg-white border border-line text-ink-muted'
                 }`}
               >
-                3. Preview
+                3. WhatsApp
               </span>
             </div>
           </div>
 
-          <div className="mt-5 rounded-2xl bg-royal/5 border border-royal/15 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-ink">
-            <Info className="h-4.5 w-4.5 text-royal shrink-0 mt-0.5" />
+          {/* <div className="mt-5 rounded-2xl bg-green/10 border border-green/25 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-ink">
+            <MessageCircle className="h-4.5 w-4.5 text-green-dark shrink-0 mt-0.5" />
             <p>
-              <strong className="text-royal">Demo preview only:</strong> No payment
-              gateway or backend server is connected. Submitting this form validates
-              your details locally and does <strong>not</strong> place a real order
-              or charge any payment.
+              <strong className="text-royal">Direct WhatsApp ordering:</strong> We do
+              not take online card or UPI payments on this website. Your complete order
+              summary opens directly in WhatsApp so our store team can confirm stock
+              with you.
             </p>
-          </div>
+          </div> */}
         </div>
       </section>
 
       <section className="py-10 sm:py-14 bg-cream-soft/45">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {previewConfirmed ? (
+          {sentOrder ? (
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -271,64 +305,76 @@ export function CheckoutPage() {
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-royal">
-                  Checkout Details Validated (Preview Only)
+                  Your Order Is Ready in WhatsApp
                 </h2>
+                {sentOrder.id && (
+                  <p className="inline-block px-3 py-1 rounded-full bg-cream text-xs font-bold text-royal tabular-nums">
+                    Order ID: {sentOrder.id}
+                  </p>
+                )}
                 <p className="text-sm text-ink-muted leading-relaxed">
-                  No real order has been placed and no payment has been processed. Your
-                  shopping bag remains intact so you can keep testing.
+                  We opened a pre-filled WhatsApp chat for the customer number (
+                  <strong className="text-ink">{sentOrder.phone}</strong>) and saved
+                  this order under{' '}
+                  <Link
+                    to="/account?tab=orders"
+                    className="font-semibold text-royal underline underline-offset-4 hover:text-orange-dark"
+                  >
+                    My Account &rarr; Orders
+                  </Link>
+                  .
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-cream-soft/75 border border-line p-5 space-y-3 text-sm">
-                <div className="flex justify-between gap-4">
-                  <span className="text-ink-muted">Recipient</span>
-                  <span className="font-semibold text-ink text-right">
-                    {previewConfirmed.fullName}
+              <div className="rounded-2xl bg-cream-soft/75 border border-line p-5">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-royal">
+                    Prepared WhatsApp Message
                   </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyMessage}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-royal hover:text-orange-dark cursor-pointer"
+                  >
+                    {copiedMessage ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-green-dark" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy Message
+                      </>
+                    )}
+                  </button>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-ink-muted">Contact</span>
-                  <span className="text-ink text-right break-all">
-                    {previewConfirmed.email} &bull; {previewConfirmed.phone}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-ink-muted">Shipping To</span>
-                  <span className="text-ink text-right max-w-xs">
-                    {previewConfirmed.address}, {previewConfirmed.city},{' '}
-                    {previewConfirmed.state} — {previewConfirmed.pincode}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-ink-muted">Delivery Option</span>
-                  <span className="font-semibold text-ink">
-                    {previewConfirmed.shippingMethod === 'express'
-                      ? 'Express Dispatch (Preview)'
-                      : 'Standard Delivery'}
-                  </span>
-                </div>
-                <div className="pt-3 border-t border-line flex justify-between items-baseline">
-                  <span className="font-bold text-royal">
-                    Preview Total ({previewConfirmed.itemCount} items)
-                  </span>
-                  <span className="font-display text-2xl font-bold text-royal tabular-nums">
-                    ₹{previewConfirmed.total}
-                  </span>
-                </div>
+                <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-ink leading-relaxed">
+                  {sentOrder.message}
+                </pre>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button
+                  href={sentOrder.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="green"
+                  size="lg"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Open WhatsApp Chat
+                </Button>
+                <Button to="/account?tab=orders" variant="primary" size="md">
+                  View My Orders
+                </Button>
+                <Button
                   variant="outline"
                   size="md"
-                  onClick={() => setPreviewConfirmed(null)}
+                  onClick={() => setSentOrder(null)}
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Edit Details
-                </Button>
-                <Button to="/shop" variant="primary" size="md">
-                  Continue Browsing
-                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </motion.div>
@@ -340,10 +386,10 @@ export function CheckoutPage() {
             >
               {/* Form Column */}
               <div className="lg:col-span-7 space-y-6">
-                {/* Contact & Shipping */}
+                {/* Contact & Address */}
                 <div className="rounded-3xl bg-white border border-line p-6 sm:p-8 shadow-[var(--shadow-card)] space-y-5">
                   <h2 className="font-display text-xl sm:text-2xl font-semibold text-royal">
-                    Contact &amp; Delivery Address
+                    Contact &amp; Address Details
                   </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -482,127 +528,6 @@ export function CheckoutPage() {
                       </div>
                     </div>
 
-                    <div className="sm:col-span-2">
-                      <label htmlFor="chk-notes" className="block text-xs font-bold uppercase tracking-wider text-royal mb-1.5">
-                        Delivery Note (Optional)
-                      </label>
-                      <input
-                        id="chk-notes"
-                        type="text"
-                        value={form.notes}
-                        onChange={(e) => handleField('notes', e.target.value)}
-                        placeholder="e.g. Gift wrap request or landmark"
-                        className="w-full h-11 px-4 rounded-xl bg-cream-soft/40 border border-line text-sm text-ink focus:outline-none focus:border-royal focus:ring-2 focus:ring-royal/15"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Delivery Method */}
-                <div className="rounded-3xl bg-white border border-line p-6 sm:p-8 shadow-[var(--shadow-card)] space-y-4">
-                  <h2 className="font-display text-xl font-semibold text-royal flex items-center gap-2">
-                    <Truck className="h-5 w-5 text-orange" />
-                    Delivery Preference
-                  </h2>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label
-                      className={`p-4 rounded-2xl border cursor-pointer transition-colors ${
-                        shippingMethod === 'standard'
-                          ? 'border-royal bg-cream-soft/75 ring-1 ring-royal/15'
-                          : 'border-line bg-white hover:border-royal/40'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <input
-                            type="radio"
-                            name="shippingMethod"
-                            checked={shippingMethod === 'standard'}
-                            onChange={() => setShippingMethod('standard')}
-                            className="accent-royal"
-                          />
-                          <span className="text-sm font-bold text-royal">
-                            Standard Delivery
-                          </span>
-                        </div>
-                        <span className="text-xs font-bold text-green-dark tabular-nums">
-                          {summary.freeShippingRemaining === 0
-                            ? 'Free'
-                            : `₹${STANDARD_SHIPPING_FEE}`}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 pl-6 text-xs text-ink-muted">
-                        Free above ₹499 &bull; Estimated 3–5 business days
-                      </p>
-                    </label>
-
-                    <label
-                      className={`p-4 rounded-2xl border cursor-pointer transition-colors ${
-                        shippingMethod === 'express'
-                          ? 'border-royal bg-cream-soft/75 ring-1 ring-royal/15'
-                          : 'border-line bg-white hover:border-royal/40'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <input
-                            type="radio"
-                            name="shippingMethod"
-                            checked={shippingMethod === 'express'}
-                            onChange={() => setShippingMethod('express')}
-                            className="accent-royal"
-                          />
-                          <span className="text-sm font-bold text-royal">
-                            Express Dispatch
-                          </span>
-                        </div>
-                        <span className="text-xs font-bold text-royal tabular-nums">
-                          ₹{EXPRESS_SHIPPING_FEE}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 pl-6 text-xs text-ink-muted">
-                        Priority packing preview &bull; Estimated 1–2 days
-                      </p>
-                    </label>
-                  </div>
-                </div>
-
-                {/* Payment Preview Selector */}
-                <div className="rounded-3xl bg-white border border-line p-6 sm:p-8 shadow-[var(--shadow-card)] space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-display text-xl font-semibold text-royal flex items-center gap-2">
-                      <CreditCard className="h-5 w-5 text-orange" />
-                      Payment Method (Preview Only)
-                    </h2>
-                    <span className="text-[11px] font-semibold text-ink-muted">
-                      No payment is processed
-                    </span>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {PAYMENT_PREVIEWS.map((opt) => (
-                      <label
-                        key={opt.id}
-                        className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-colors ${
-                          paymentChoice === opt.id
-                            ? 'border-royal bg-cream-soft/75 ring-1 ring-royal/15'
-                            : 'border-line bg-white hover:border-royal/40'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentChoice"
-                          checked={paymentChoice === opt.id}
-                          onChange={() => setPaymentChoice(opt.id)}
-                          className="accent-royal mt-1"
-                        />
-                        <div>
-                          <p className="text-sm font-bold text-royal">{opt.title}</p>
-                          <p className="text-xs text-ink-muted mt-0.5">{opt.subtitle}</p>
-                        </div>
-                      </label>
-                    ))}
                   </div>
                 </div>
               </div>
@@ -694,18 +619,6 @@ export function CheckoutPage() {
                         <dd className="font-bold">-₹{summary.discount}</dd>
                       </div>
                     )}
-                    <div className="flex justify-between">
-                      <dt className="text-ink-muted">
-                        Shipping ({shippingMethod === 'express' ? 'Express' : 'Standard'})
-                      </dt>
-                      <dd className="font-semibold text-ink">
-                        {summary.shippingFee === 0 ? (
-                          <span className="text-green-dark">Free</span>
-                        ) : (
-                          `₹${summary.shippingFee}`
-                        )}
-                      </dd>
-                    </div>
                     <div className="pt-3 border-t border-line flex items-baseline justify-between">
                       <dt className="font-bold text-royal">Estimated Total</dt>
                       <dd className="font-display text-2xl font-bold text-royal">
@@ -714,14 +627,14 @@ export function CheckoutPage() {
                     </div>
                   </dl>
 
-                  <Button type="submit" variant="primary" size="lg" className="w-full">
-                    <ShieldCheck className="h-4 w-4" />
-                    Validate Order Preview
+                  <Button type="submit" variant="green" size="lg" className="w-full">
+                    <MessageCircle className="h-4.5 w-4.5" />
+                    Send Order on WhatsApp
                   </Button>
 
-                  <p className="text-[11px] text-ink-muted text-center leading-relaxed">
-                    This button validates the form locally and shows a preview summary—no payment is taken and no backend order is created.
-                  </p>
+                  {/* <p className="text-[11px] text-ink-muted text-center leading-relaxed">
+                    Opens your formatted order summary directly in WhatsApp ({SITE_INFO.phone}).
+                  </p> */}
                 </div>
               </aside>
             </form>

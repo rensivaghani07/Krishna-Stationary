@@ -2,10 +2,10 @@ export const SITE_INFO = {
   name: 'Krishna Stationery',
   tagline: 'Write • Learn • Create',
   email: 'hello@krishnastationery.in',
-  phone: '+91 98765 43210',
+  phone: '+91 99245 80792',
   address: 'Shop No 114, Krishna recidency, Pasodara, Surat, Gujarat 395007',
-  hours: 'Mon – Sat: 9:30 AM – 10:30 PM',
-  freeShippingThreshold: 499,
+  hours: 'Mon – Sun: 9:30 AM – 10:30 PM',
+  // freeShippingThreshold: 499,
 }
 
 export const NAV_LINKS = [

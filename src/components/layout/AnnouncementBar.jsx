@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { GraduationCap, Truck, X } from 'lucide-react'
+import { GraduationCap, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -22,8 +22,7 @@ export function AnnouncementBar() {
         </span>
         <span className="hidden sm:inline text-white/40" aria-hidden="true">|</span>
         <span className="truncate text-white/95 inline-flex items-center gap-1.5">
-          <Truck className="h-3.5 w-3.5 hidden sm:inline text-cream shrink-0" />
-          Up to 30% off student bundles &amp; free shipping above ₹499.
+          Up to 30% off student bundles &amp; curated stationery picks.
         </span>
         <Link
           to="/offers"

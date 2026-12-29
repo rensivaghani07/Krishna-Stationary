@@ -1,9 +1,4 @@
-import { SITE_INFO } from '../data/siteData'
-
 export const PROMO_STORAGE_KEY = 'krishna_stationery_promo'
-
-export const STANDARD_SHIPPING_FEE = 49
-export const EXPRESS_SHIPPING_FEE = 99
 
 export function readStoredPromo() {
   try {
@@ -25,11 +20,7 @@ export function writeStoredPromo(code) {
   }
 }
 
-export function calculateOrderSummary(
-  cartItems,
-  rawPromoCode = '',
-  shippingMethod = 'standard'
-) {
+export function calculateOrderSummary(cartItems, rawPromoCode = '') {
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
@@ -70,25 +61,7 @@ export function calculateOrderSummary(
     }
   }
 
-  const freeShippingRemaining = Math.max(
-    0,
-    SITE_INFO.freeShippingThreshold - subtotal
-  )
-  const shippingProgress = Math.min(
-    100,
-    Math.round((subtotal / SITE_INFO.freeShippingThreshold) * 100)
-  )
-
-  const shippingFee =
-    cartItems.length === 0
-      ? 0
-      : shippingMethod === 'express'
-        ? EXPRESS_SHIPPING_FEE
-        : freeShippingRemaining === 0
-          ? 0
-          : STANDARD_SHIPPING_FEE
-
-  const total = Math.max(0, subtotal - discount + shippingFee)
+  const total = Math.max(0, subtotal - discount)
 
   return {
     subtotal,
@@ -96,9 +69,82 @@ export function calculateOrderSummary(
     appliedPromo,
     promoMessage,
     promoError,
-    shippingFee,
-    freeShippingRemaining,
-    shippingProgress,
     total,
   }
+}
+
+export function getWhatsAppNumber(phone = '') {
+  const digits = String(phone).replace(/\D/g, '')
+  if (digits.length === 10) return `91${digits}`
+  return digits
+}
+
+export function buildWhatsAppOrderMessage({
+  storeName,
+  customer,
+  cartItems,
+  summary,
+}) {
+  const itemLines = cartItems.map(
+    (item, idx) =>
+      `${idx + 1}. ${item.name} — ${item.quantity} × ₹${item.price} = ₹${
+        item.price * item.quantity
+      }`
+  )
+
+  const lines = [
+    `Hello ${customer.fullName}! Thank you for your order with ${storeName}.`,
+    '',
+    '*Your Order Summary:*',
+    ...itemLines,
+    '',
+    `Subtotal: ₹${summary.subtotal}`,
+  ]
+
+  if (summary.discount > 0 && summary.appliedPromo) {
+    lines.push(`Promo (${summary.appliedPromo}): -₹${summary.discount}`)
+  }
+
+  lines.push(
+    `*Estimated Total: ₹${summary.total}*`,
+    '',
+    '*Customer Details:*',
+    `Name: ${customer.fullName}`,
+    `Phone: ${customer.phone}`,
+    `Email: ${customer.email}`,
+    `Address: ${customer.address}, ${customer.city}, ${customer.state} - ${customer.pincode}`
+  )
+
+  if (customer.notes?.trim()) {
+    lines.push(`Note: ${customer.notes.trim()}`)
+  }
+
+  lines.push('', `Thank you for shopping with ${storeName}!`)
+
+  return lines.join('\n')
+}
+
+export function buildWhatsAppContactMessage({
+  storeName,
+  name,
+  email,
+  phone,
+  topic,
+  message,
+}) {
+  const lines = [
+    `Hello ${storeName}!`,
+    '',
+    `*Topic:* ${topic}`,
+    `*Name:* ${name}`,
+    `*Email:* ${email}`,
+  ]
+
+  if (phone?.trim()) {
+    lines.push(`*Phone:* ${phone.trim()}`)
+  }
+
+  lines.push('', '*Message:*', message.trim())
+
+  return lines.join('\n')
 }

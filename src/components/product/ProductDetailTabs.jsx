@@ -21,7 +21,7 @@ export function ProductDetailTabs({
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [formError, setFormError] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  // const [submitted, setSubmitted] = useState(false)
 
   const allReviews = [...userReviews, ...details.reviews]
   const totalReviewCount = product.reviewsCount + userReviews.length
@@ -349,20 +349,17 @@ export function ProductDetailTabs({
                       </p>
                     )}
 
-                    {submitted && (
+                    {/* {submitted && (
                       <p className="text-xs font-semibold text-green-dark flex items-center gap-1.5" role="status">
                         <CheckCircle2 className="h-4 w-4" />
                         Added locally (preview only—no backend connected).
                       </p>
-                    )}
+                    )} */}
 
                     <Button type="submit" variant="primary" size="sm" className="w-full">
                       Post Review
                       <Send className="h-3.5 w-3.5" />
                     </Button>
-                    <p className="text-[11px] text-ink-muted">
-                      Reviews submitted here appear locally for preview purposes only.
-                    </p>
                   </form>
                 </div>
 

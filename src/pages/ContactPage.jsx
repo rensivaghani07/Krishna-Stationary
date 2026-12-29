@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -8,10 +9,9 @@ import {
   HelpCircle,
   Mail,
   MapPin,
+  MessageCircle,
   MessageSquare,
   Phone,
-  Send,
-  Truck,
   Users,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -19,10 +19,14 @@ import { Link } from 'react-router-dom'
 import { Button } from '../components/common/Button'
 import { useStore } from '../context/StoreContext'
 import { SITE_INFO } from '../data/siteData'
+import {
+  buildWhatsAppContactMessage,
+  getWhatsAppNumber,
+} from '../utils/pricing'
 
 const TOPICS = [
   'General Inquiry',
-  'Order & Delivery Help',
+  'Order Help',
   'Bulk & School Orders',
   'Product Recommendation',
   'Feedback & Suggestions',
@@ -41,6 +45,9 @@ export function ContactPage() {
   const [form, setForm] = useState(INITIAL_FORM)
   const [errors, setErrors] = useState({})
   const [submittedData, setSubmittedData] = useState(null)
+  const [copiedMessage, setCopiedMessage] = useState(false)
+
+  const whatsappNumber = getWhatsAppNumber(SITE_INFO.phone)
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -72,8 +79,43 @@ export function ContactPage() {
       return
     }
     setErrors({})
-    setSubmittedData({ ...form })
+
+    const message = buildWhatsAppContactMessage({
+      storeName: SITE_INFO.name,
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      topic: form.topic,
+      message: form.message.trim(),
+    })
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+      message
+    )}`
+
+    setSubmittedData({
+      ...form,
+      name: form.name.trim(),
+      message,
+      whatsappUrl,
+    })
     setForm(INITIAL_FORM)
+
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+    showToast('Opening your message in WhatsApp chat')
+  }
+
+  const handleCopyMessage = async () => {
+    if (!submittedData?.message) return
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(submittedData.message)
+      }
+    } catch {
+      // Clipboard may be restricted
+    }
+    setCopiedMessage(true)
+    showToast('Message copied to clipboard')
+    window.setTimeout(() => setCopiedMessage(false), 2200)
   }
 
   const handleCopyAddress = async () => {
@@ -240,21 +282,62 @@ export function ContactPage() {
               className="rounded-3xl bg-white border border-line p-6 sm:p-8 lg:p-10 shadow-[var(--shadow-card)]"
             >
               {submittedData ? (
-                <div className="py-8 text-center space-y-4" role="status">
-                  <div className="mx-auto h-14 w-14 rounded-2xl bg-green/15 text-green-dark flex items-center justify-center">
-                    <CheckCircle2 className="h-7 w-7" />
+                <div className="py-4 space-y-5" role="status">
+                  <div className="text-center space-y-3">
+                    <div className="mx-auto h-14 w-14 rounded-2xl bg-green/15 text-green-dark flex items-center justify-center">
+                      <CheckCircle2 className="h-7 w-7" />
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-semibold text-royal">
+                      Message Ready in WhatsApp
+                    </h2>
+                    <p className="text-sm sm:text-base text-ink-muted max-w-md mx-auto leading-relaxed">
+                      Thank you, <strong className="text-royal">{submittedData.name}</strong>!
+                      We opened WhatsApp chat with {SITE_INFO.name} ({SITE_INFO.phone}).
+                      Press <strong className="text-ink">Send</strong> in WhatsApp to reach us directly.
+                    </p>
                   </div>
-                  <h2 className="font-display text-2xl sm:text-3xl font-semibold text-royal">
-                    Message Ready (Demo Preview)
-                  </h2>
-                  <p className="text-sm sm:text-base text-ink-muted max-w-md mx-auto leading-relaxed">
-                    Thank you, <strong className="text-royal">{submittedData.name}</strong>!
-                    Your <span className="font-semibold text-ink">{submittedData.topic}</span>{' '}
-                    inquiry passed frontend validation. No backend email service is connected yet.
-                  </p>
-                  <div className="pt-2">
+
+                  <div className="rounded-2xl bg-cream-soft/75 border border-line p-5">
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-royal">
+                        Prepared WhatsApp Message
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyMessage}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-royal hover:text-orange-dark cursor-pointer"
+                      >
+                        {copiedMessage ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-green-dark" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy Message
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-ink leading-relaxed">
+                      {submittedData.message}
+                    </pre>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                     <Button
-                      variant="primary"
+                      href={submittedData.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="green"
+                      size="md"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      Open WhatsApp Chat
+                    </Button>
+                    <Button
+                      variant="outline"
                       size="md"
                       onClick={() => setSubmittedData(null)}
                     >
@@ -373,11 +456,11 @@ export function ContactPage() {
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                     <p className="text-[11px] text-ink-muted">
-                      Frontend demo form only—messages are not sent to a live server.
+                      Opens your message directly in WhatsApp ({SITE_INFO.phone}).
                     </p>
-                    <Button type="submit" variant="primary" size="lg">
-                      Send Message
-                      <Send className="h-4 w-4" />
+                    <Button type="submit" variant="green" size="lg">
+                      <MessageCircle className="h-4 w-4" />
+                      Send on WhatsApp
                     </Button>
                   </div>
                 </form>
@@ -392,15 +475,23 @@ export function ContactPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 rounded-2xl bg-white border border-line flex items-start gap-4">
             <span className="h-10 w-10 rounded-xl bg-cream flex items-center justify-center text-royal shrink-0">
-              <Truck className="h-5 w-5" />
+              <MessageCircle className="h-5 w-5 text-green-dark" />
             </span>
             <div>
               <h3 className="font-display text-lg font-semibold text-royal">
-                Free Shipping
+                WhatsApp Support
               </h3>
               <p className="mt-1 text-sm text-ink-muted">
-                Complimentary shipping on orders above ₹499 across India.
+                Chat directly with our store team for quick stationery help.
               </p>
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-royal hover:text-orange-dark"
+              >
+                Open WhatsApp <ArrowRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
 

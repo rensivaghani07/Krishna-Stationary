@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import {
   CheckCircle2,
   Heart,
+  MessageCircle,
   Minus,
   PackageCheck,
   Plus,
@@ -10,7 +11,6 @@ import {
   ShieldCheck,
   ShoppingBag,
   Star,
-  Truck,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -18,7 +18,7 @@ import { useStore } from '../../context/StoreContext'
 import { Button } from '../common/Button'
 
 const TRUST_PERKS = [
-  { icon: Truck, title: 'Free Delivery', subtitle: 'On orders above ₹499' },
+  { icon: MessageCircle, title: 'WhatsApp Ordering', subtitle: 'Quick order confirmation' },
   { icon: RotateCcw, title: '7-Day Returns', subtitle: 'Simple hassle-free exchanges' },
   { icon: PackageCheck, title: 'Careful Packing', subtitle: 'Protected corners & nibs' },
   { icon: ShieldCheck, title: 'Quality Checked', subtitle: 'Authentic everyday stationery' },
@@ -130,7 +130,7 @@ export function ProductInfoPanel({ product, details, onJumpToReviews }) {
           <span className="text-ink-muted">Inclusive of all taxes</span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-green-dark">
             <CheckCircle2 className="h-3.5 w-3.5" />
-            {product.inStock ? 'In Stock · Ready to dispatch' : 'Currently unavailable'}
+            {product.inStock ? 'In Stock · Available now' : 'Currently unavailable'}
           </span>
         </div>
       </div>

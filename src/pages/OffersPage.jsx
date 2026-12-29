@@ -4,10 +4,10 @@ import {
   Check,
   Copy,
   Gift,
+  MessageCircle,
   RotateCcw,
   ShoppingBag,
   Tag,
-  Truck,
   Users,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -368,9 +368,9 @@ export function OffersPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              icon: Truck,
-              title: 'Free Shipping Above ₹499',
-              body: 'Every study bundle crosses our free delivery threshold with protective packaging.',
+              icon: MessageCircle,
+              title: 'Direct WhatsApp Ordering',
+              body: 'Send any study bundle or stationery list directly on WhatsApp for quick confirmation.',
             },
             {
               icon: Gift,
