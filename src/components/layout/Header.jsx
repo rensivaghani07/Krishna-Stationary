@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Heart,
   Menu,
-  PenTool,
   Search,
   ShoppingBag,
   User,
@@ -12,7 +11,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useStore } from "../../context/StoreContext";
 import { NAV_LINKS, SITE_INFO } from "../../data/siteData";
-import { AnnouncementBar } from "./AnnouncementBar";
+// import { AnnouncementBar } from "./AnnouncementBar";
 
 export function Header() {
   const { cartCount, wishlistCount, setIsSearchOpen, setIsCartDrawerOpen } =
@@ -40,7 +39,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full">
-      <AnnouncementBar />
+      {/* <AnnouncementBar /> */}
 
       <div
         className={`w-full bg-white/95 backdrop-blur-md border-b border-line transition-shadow duration-300 ${
@@ -72,8 +71,8 @@ export function Header() {
                   className={({ isActive }) =>
                     `relative px-3 py-2 text-[13.5px] font-semibold rounded-full transition-colors whitespace-nowrap ${
                       isActive
-                        ? "text-royal bg-cream-soft"
-                        : "text-ink-muted hover:text-royal hover:bg-cream-soft/60"
+                        ? "text-cream-soft bg-royal"
+                        : "text-ink-muted hover:text-cream-soft/60 hover:bg-royal"
                     }`
                   }
                 >
@@ -95,8 +94,8 @@ export function Header() {
                   className={({ isActive }) =>
                     `px-2.5 py-1.5 text-[12.5px] font-semibold rounded-full transition-colors whitespace-nowrap ${
                       isActive
-                        ? "text-royal bg-cream-soft"
-                        : "text-ink-muted hover:text-royal hover:bg-cream-soft/60"
+                        ? "text-cream-soft bg-royal"
+                        : "text-ink-muted hover:text-cream-soft/60 hover:bg-royal"
                     }`
                   }
                 >

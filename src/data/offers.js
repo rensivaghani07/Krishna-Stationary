@@ -1,0 +1,32 @@
+export const PROMO_CODES = [
+  {
+    id: 'school10',
+    code: 'SCHOOL10',
+    discount: '10% OFF',
+    title: 'Back to School Extra Savings',
+    description: 'Extra 10% off on curated study kits and spiral notebook bundles.',
+    minOrder: 'No minimum order',
+    badge: 'Student Favorite',
+    tone: 'royal',
+  },
+  {
+    id: 'desk150',
+    code: 'DESK150',
+    discount: '₹150 OFF',
+    title: 'Complete Desk Refresh',
+    description: 'Save flat ₹150 when building a study or workspace box above ₹1,199.',
+    minOrder: 'Min. order ₹1,199',
+    badge: 'Best Value',
+    tone: 'orange',
+  },
+  {
+    id: 'artlove15',
+    code: 'ARTLOVE15',
+    discount: '15% OFF',
+    title: 'Creative Studio Perk',
+    description: '15% off watercolor palettes, brush markers, and cotton sketchbooks.',
+    minOrder: 'On Art & Craft items',
+    badge: 'Creator Pick',
+    tone: 'green',
+  },
+]
