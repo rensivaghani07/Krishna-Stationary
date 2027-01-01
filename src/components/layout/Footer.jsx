@@ -78,7 +78,7 @@ export function Footer() {
            
           </p>
           <div className="flex items-center gap-3">
-            <a href="https://github.com/rensivaghani07-lab" target='_blank' rel="noopener noreferrer" className='hover:text-white transition-colors'>https://github.com/rensivaghani07-lab</a>
+            <a href="https://github.com/rensivaghani07" target='_blank' rel="noopener noreferrer" className='hover:text-white transition-colors'>https://github.com/rensivaghani07-lab</a>
             <a
               href="#newsletter"
               aria-label="Share Krishna Stationery"
